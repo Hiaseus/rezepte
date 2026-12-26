@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${PRD_DB_HOST:db}:${PRD_DB_PORT:5432}/${PRD_DB_NAME}
+    username: ${PRD_DB_USER}
+    password: ${PRD_DB_PASSWORD}

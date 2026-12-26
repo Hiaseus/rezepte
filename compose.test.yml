@@ -1,0 +1,35 @@
+# Eigenständige Konfiguration, nicht als Override für compose.yml verwenden.
+services:
+  db:
+    image: postgres:16.8
+    environment:
+      POSTGRES_DB: ${DB_NAME:?DB_NAME fehlt}
+      POSTGRES_USER: ${DB_USER:?DB_USER fehlt}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+    volumes:
+      - test_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build:
+      context: .
+    container_name: wochenplan-aktives-profil
+    environment:
+      SPRING_PROFILES_ACTIVE: DEV
+      DEV_DB_HOST: db
+      DEV_DB_PORT: "5432"
+      DEV_DB_NAME: ${DB_NAME:?DB_NAME fehlt}
+      DEV_DB_USER: ${DB_USER:?DB_USER fehlt}
+      DEV_DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+    ports:
+      - "127.0.0.1:${TEST_APP_PORT:-18080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  test_postgres_data:

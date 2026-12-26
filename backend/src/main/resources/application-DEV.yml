@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DEV_DB_HOST:db}:${DEV_DB_PORT:5432}/${DEV_DB_NAME}
+    username: wochenplan-user
+    password: Test1234

@@ -1,0 +1,62 @@
+@startuml bausteinsicht
+title Wochenplan - Bausteine und tatsaechliche Abhaengigkeiten
+left to right direction
+skinparam componentStyle rectangle
+
+component "Vue-Oberflaeche\nund API-Client" as ui
+database "PostgreSQL" as db
+cloud "Rezept-Webseite" as website
+
+package "Spring Boot" {
+  package "REST und Validierung (api)" {
+    component "RecipeController" as recipeController
+    component "PlanController" as planController
+    component "Input / Views" as apiTypes
+  }
+  package "Anwendungslogik (service)" {
+    component "RecipeService" as recipeService
+    component "PlanService" as planService
+  }
+  package "Fachmodell (domain)" {
+    component "Recipe / WeekPlan\nJPA-Entities" as entities
+  }
+  package "Berechnung (calc)" {
+    component "Calculator" as calculator
+  }
+  package "Rezeptimport (imports)" {
+    component "ImportPreviewController" as importController
+    component "ImportPreviewService" as importService
+    component "SecureRecipeFetcher" as fetcher
+    component "RecipeJsonLdParser" as parser
+  }
+  component "JPA EntityManager\nund Provider" as jpa
+}
+
+ui --> recipeController : HTTP / JSON
+ui --> planController : HTTP / JSON
+ui --> importController : HTTP / JSON
+recipeController --> recipeService
+planController --> planService
+recipeController ..> apiTypes : Eingaben / Antworten
+planController ..> apiTypes : Eingaben / Antworten
+recipeService ..> apiTypes : Eingaben / Antworten
+planService ..> apiTypes : Eingaben / Antworten
+apiTypes ..> entities
+apiTypes ..> calculator : Anzeige-Datentypen
+recipeService ..> entities
+planService ..> entities
+recipeService --> jpa
+planService --> jpa
+jpa ..> entities : Mapping
+jpa --> db
+planService --> calculator
+importController --> importService
+importService --> fetcher
+importService --> parser
+fetcher --> website : HTTP(S)
+
+legend bottom
+  Durchgezogener Pfeil: Aufruf oder Zugriff
+  Gestrichelter Pfeil: Typ- oder Mapping-Abhaengigkeit
+endlegend
+@enduml

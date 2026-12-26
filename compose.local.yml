@@ -1,0 +1,21 @@
+# Eigenstaendige Datenbank fuer ein auf dem Host gestartetes Backend.
+name: wochenplan-local-db
+services:
+  db:
+    image: postgres:16.8
+    environment:
+      POSTGRES_DB: ${DB_NAME:?DB_NAME fehlt}
+      POSTGRES_USER: ${DB_USER:?DB_USER fehlt}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - local_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+volumes:
+  local_postgres_data:

@@ -1,0 +1,25 @@
+@startuml systemuebersicht
+title Wochenplan - Systemuebersicht und Betrieb
+left to right direction
+skinparam componentStyle rectangle
+
+actor "Nutzende" as users
+node "Browser" as browser {
+  component "Vue-Oberflaeche" as ui
+}
+node "Anwendungscontainer" as app {
+  component "Spring Boot\nREST-API und Vue-Dateien" as server
+}
+node "Datenbankcontainer" as dbcontainer {
+  database "PostgreSQL" as db
+}
+folder "Persistentes\nDocker-Volume" as volume
+cloud "Oeffentliche\nRezept-Webseite" as website
+
+users --> ui : Bedienung
+ui --> server : HTTP / JSON, gleiche Origin
+server --> ui : Vue-Dateien ausliefern
+server --> db : JPA / JDBC\nFlyway-Migrationen
+db --> volume : Daten speichern
+server --> website : HTTP(S), nur bei Import
+@enduml
